@@ -1,0 +1,9 @@
+🎉 **Hex Launcher 1.0.0 est dispo !**
+
+• **11 langues** : espagnol, allemand, italien, portugais (Brésil), polonais, turc, russe et coréen en plus.
+• **LoL pas installé ?** L'assistant te propose de l'installer.
+• **Corrigé** : jeu introuvable sur certains PC (icône par défaut, texte forcé en panne).
+
+**Mise à jour** : accepte-la au lancement. Icône par défaut ? Refais ensuite l'assistant (**Hex Launcher**, menu Démarrer).
+
+👉 https://github.com/jeanchristoph/hex-launcher/releases/tag/v1.0.0

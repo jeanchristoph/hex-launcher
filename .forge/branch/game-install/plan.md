@@ -2,7 +2,7 @@
 **Objective:** Retrouver League of Legends sur tous les postes, proposer de l'installer s'il manque, traduire l'appli dans huit langues de plus.
 **Date:** 2026-12-26
 **Estimate:** ≈ 49 files · ≈ 25 min (17-32) · indicative
-**Actual:** ≈ 9.7 min agent (incl. 0.0 min checks) · human 9.1 min (3 questions, 1.7 min) · delegates 26.5 min in parallel · total ≈ 18.8 min · partial (log started after the branch, 4 unmeasured tasks)
+**Actual:** ≈ 11.8 min agent (incl. 0.0 min checks) · human 25.2 min (3 questions, 1.7 min) · delegates 26.5 min in parallel · total ≈ 37.0 min · partial (log started after the branch, 4 unmeasured tasks)
 
 ## Tasks
 
@@ -61,4 +61,4 @@ None
 | T4 — README traduit | M | 12 | ≈ 6 min | — | [x] |
 | T5 — Chercher LoL sur tous les disques fixes | XS | 3 | ≈ 2 min | ≈ 0.8 min agent (incl. 0.0 min checks) · human 2.6 min (0 questions) · 2 files · total ≈ 3.4 min | [x] |
 | **Total** (1/5 measured) | **1XS** | **3** | **≈ 2 min** | **≈ 0.8 min** | |
-| **Unplanned** | | | | **≈ 35.4 min** | |
+| **Unplanned** | | | | **≈ 37.5 min** | |

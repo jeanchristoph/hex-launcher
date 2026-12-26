@@ -1,3 +1,4 @@
+- [2026-12-26 15:56] Release v1.0.0 publiée sur GitHub. Message Discord rédigé (output).
 - [2026-12-26 15:41] Version 1.0.0 (choix utilisateur), notes de release validées. Suite complète : 1090 verts. Gravure vers dev et master, puis release GitHub.
 - [2026-12-26 15:38] T5 annulée (choix utilisateur) : recherche sur tous les disques retirée. Le chemin choisi à l'installation est déjà lu dans le yaml Riot, et sans ce yaml l'assistant reste bloqué de toute façon. Dernier recours : C:\Riot Games\League of Legends.
 - [2026-12-26 15:36] T5 (demande utilisateur) : dernier recours de recherche de LoL étendu à tous les disques fixes. Pas de parcours complet des disques pour un dossier renommé à la main.
