@@ -57,7 +57,7 @@ param(
     # Jeu d'icônes : nom d'un sous-dossier de ico\ (défaut : iconSet de config.json, sinon le jeu par défaut). Mémorisé dans config.json.
     [string]$IconSet,
 
-    # Langue des messages et de la boîte de dialogue : fr, en ou ja (défaut : langue de Windows, sinon anglais)
+    # Langue des messages et de la boîte de dialogue : code de $SupportedUiLanguages, ex. fr (défaut : langue de Windows, sinon anglais)
     [string]$Language
 )
 

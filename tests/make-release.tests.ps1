@@ -46,7 +46,7 @@ Describe 'New-ReleaseStaging et New-ReleaseArchive' {
     $staging = New-ReleaseStaging $ProjectRoot '0.0.1' $parent
 
     It 'livre la racine épurée et le moteur, sans fichiers de développement' {
-        (Get-ChildItem $staging -Name | Sort-Object { $_.ToLowerInvariant() }) -join ',' | Should Be 'app,LICENSE,LISEZMOI.txt,README.fr.md,README.ja.md,README.md,setup.bat'
+        (Get-ChildItem $staging -Name | Sort-Object { $_.ToLowerInvariant() }) -join ',' | Should Be 'app,LICENSE,README.de.md,README.es.md,README.fr.md,README.it.md,README.ja.md,README.ko.md,README.md,README.pl.md,README.pt.md,README.ru.md,README.tr.md,README.txt,setup.bat'
         Test-Path (Join-Path $staging 'app\setup.ps1') | Should Be $true
         Test-Path (Join-Path $staging 'app\lib\theme.lib.ps1') | Should Be $true
         Test-Path (Join-Path $staging 'app\config.json') | Should Be $false

@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Tests Pester 3.4 de lib\riot-install.lib.ps1 — Riot Client et LeagueClient.exe lus dans RiotClientInstalls.json.
+    Tests Pester 3.4 de lib\riot-install.lib.ps1 — Riot Client et LeagueClient.exe lus dans les fichiers officiels de Riot.
 #>
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here '..\app\lib\riot-install.lib.ps1')
@@ -38,7 +38,52 @@ Describe 'Find-RiotClientPath' {
     }
 }
 
+# Un product_settings.yaml de test, clés indentées ou non comme chez Riot
+function New-TestProductSettings([string]$InstallLine) {
+    $path = Join-Path $TestDrive ([Guid]::NewGuid().ToString('N') + '.yaml')
+    Set-Content -Path $path -Value "patching_policy: `"manual`"`r`n$InstallLine`r`nproduct_install_root: `"C:/Riot Games`"" -Encoding UTF8
+    return $path
+}
+
+function New-TestGameFolder([string]$Name) {
+    $game = New-Item -ItemType Directory -Path (Join-Path $TestDrive $Name) -Force
+    Set-Content -Path (Join-Path $game.FullName 'LeagueClient.exe') -Value 'x'
+    return $game.FullName
+}
+
 Describe 'Find-LeagueClientPath' {
+    # Jamais la vraie installation de la machine de test
+    $ProductSettings     = Join-Path $TestDrive 'absent.yaml'
+    $LeagueFolderDefault = Join-Path $TestDrive 'emplacement-habituel-absent'
+
+    It 'lit product_settings.yaml quand associated_client est vide' {
+        $game = New-TestGameFolder 'Jeu yaml'
+        $RiotInstallsPath = New-TestInstalls '{ "associated_client": {} }'
+        $ProductSettings  = New-TestProductSettings "product_install_full_path: `"$($game -replace '\\', '/')`""
+        Find-LeagueClientPath | Should Be (Join-Path $game 'LeagueClient.exe')
+    }
+
+    It 'préfère associated_client à product_settings.yaml' {
+        $declared = New-TestGameFolder 'Jeu declare'
+        $RiotInstallsPath = New-TestInstalls "{ `"associated_client`": { `"$($declared -replace '\\', '/')/`": `"x`" } }"
+        $ProductSettings  = New-TestProductSettings "product_install_full_path: `"$(New-TestGameFolder 'Jeu yaml')`""
+        Find-LeagueClientPath | Should Be (Join-Path $declared 'LeagueClient.exe')
+    }
+
+    It 'replie sur l''emplacement habituel sans aucun fichier de Riot' {
+        $RiotInstallsPath    = Join-Path $TestDrive 'absent.json'
+        $LeagueFolderDefault = New-TestGameFolder 'Jeu habituel'
+        Find-LeagueClientPath | Should Be (Join-Path $LeagueFolderDefault 'LeagueClient.exe')
+    }
+
+    It 'ignore un yaml sans dossier de jeu ou qui mène à un lecteur absent' {
+        $RiotInstallsPath = New-TestInstalls '{ "associated_client": {} }'
+        $ProductSettings  = New-TestProductSettings 'should_repair: false'
+        Find-LeagueClientPath | Should BeNullOrEmpty
+        $ProductSettings  = New-TestProductSettings 'product_install_full_path: "Q:/Riot Games/League of Legends"'
+        Find-LeagueClientPath | Should BeNullOrEmpty
+    }
+
     It 'trouve LeagueClient.exe dans le dossier de jeu déclaré par associated_client' {
         $game = New-Item -ItemType Directory -Path (Join-Path $TestDrive 'League of Legends') -Force
         Set-Content -Path (Join-Path $game.FullName 'LeagueClient.exe') -Value 'x'

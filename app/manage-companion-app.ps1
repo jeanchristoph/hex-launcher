@@ -45,7 +45,7 @@ param(
     # Affiche ce qui serait fait sans installer, désinstaller ni écrire config.json
     [switch]$DryRun,
 
-    # Langue des messages : fr, en ou ja (défaut : langue de Windows, sinon anglais)
+    # Langue des messages : code de $SupportedUiLanguages, ex. fr (défaut : langue de Windows, sinon anglais)
     [string]$Language
 )
 

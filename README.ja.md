@@ -1,6 +1,6 @@
 ﻿# Hex Launcher
 
-[English](README.md) · [Français](README.fr.md) · **日本語**
+[English](README.md) · [Français](README.fr.md) · **日本語** · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [Русский](README.ru.md) · [한국어](README.ko.md)
 
 > **Riot Games とは無関係のプロジェクトです。**Riot Games はこのプロジェクトを支持・後援していません。League of Legends および Riot Games は Riot Games, Inc. の商標または登録商標です。
 
@@ -15,8 +15,9 @@ Windows 向け League of Legends 起動アシスタント：デスクトップ�
 （`League of Legends JP - Blitz`、`League of Legends JP - Porofessor` など）。
 
 > **データ収集なし、テレメトリなし、アカウントなし。** このツールが通信するのはあなたの PC 上の Riot Client だけで、
-> インターネットに接続するのはあなたがチェックした補助アプリのためと、新しいバージョンがあるかを確認するため
-> （無効化できます）だけです。管理者としての実行は拒否し、「適用」をクリックしない限り何もインストールしません。`setup.bat` は 1 行、コードはすべて平文です。詳細：[安心して使うために](#安心して使うために)。
+> インターネットに接続するのはあなたがチェックした補助アプリのため、ご希望の場合に League of Legends を
+> インストールするため、そして新しいバージョンがあるかを確認するため（無効化できます）だけです。管理者としての実行は拒否し、
+> クリックしない限り何もインストールしません。`setup.bat` は 1 行、コードはすべて平文です。詳細：[安心して使うために](#安心して使うために)。
 
 ## インストール
 
@@ -46,7 +47,9 @@ Windows 向け League of Legends 起動アシスタント：デスクトップ�
    - **[1/3] 検出** — Riot Client を検出（Riot 公式のファイル `RiotClientInstalls.json` を使用）し、カタログの補助アプリのうち
      既にインストール済みのものをすべて検出し、`config.json` を書き出します（既に存在する場合は上書きしません：手動設定は保持されます）。
      Riot の 2 つのパスは「参照…」ボタン付きの編集可能な欄に表示されます：間違ったパスはその場で修正でき、「次へ」で保存され、
-     実在するファイルを指すまで赤く表示されます；
+     実在するファイルを指すまで赤く表示されます。League of Legends がインストールされていない場合は、インストール用のボタンが
+     表示されます：Riot 公式インストーラーをダウンロードし、署名を確認してから起動します。その後、アカウントにログインした
+     Riot Client からゲームをインストールします；
    - **[2/3] 補助アプリ** — カタログの各アプリがチェックボックス付きで表示され、前回の選択（なければインストール済みのもの）が
      チェック済みです。チェックしたアプリで未インストールのものがインストールされます。**既定でオフ**の別のチェックボックスで、
      チェックを外した既存アプリのアンインストールも選べます。確認画面に実行内容が正確に列挙されます。「Annuler」なら何も変更しません；
@@ -62,10 +65,11 @@ Windows 向け League of Legends 起動アシスタント：デスクトップ�
 
 後から言語や補助アプリを追加・削除するには：**Hex Launcher** をダブルクリック（または `setup.bat` を再実行）してください。
 
-アシスタント自体は**フランス語・英語・日本語**に対応しています。Windows の表示言語で起動し（それ以外の言語では英語）、
+アシスタント自体は**フランス語・英語・日本語・スペイン語・ドイツ語・イタリア語・ポルトガル語（ブラジル）・ポーランド語・
+トルコ語・ロシア語・韓国語**に対応しています。Windows の表示言語で起動し（それ以外の言語では英語）、
 左の列の下にあるセレクターでいつでも切り替えられます（チェック内容は保持されます）。言語を指定するには：
 `powershell -File app\setup.ps1 -Language ja`（`detect-config.ps1`、`manage-companion-app.ps1`、`create-shortcuts.ps1` にも同じ
-`-Language fr|en|ja` があります）。
+`-Language fr|en|ja|es|de|it|pt|pl|tr|ru|ko` があります）。
 
 検出が間違っていた場合は：`setup.bat` を再実行し、「ようこそ」ページでパスを修正してください — `config.json` を開く必要はありません。
 検出をやり直すには：設定フォルダーの `config.json` を削除して再実行してください。
@@ -112,7 +116,7 @@ GitHub が公開している SHA-256 ハッシュを検証してインストー�
   あなたのどのプログラムでも書き換えられるユーザーレジストリから読まれるためです；
 - 実行するすべてのバイナリ — ダウンロードしたインストーラー**も**レジストリから読んだアンインストーラーも — は、
   カタログに記載された発行者（`Overwolf Ltd`/IL、`OP.GG`/KR、Blitz は `Swift Media Entertainment, Inc.`/US、
-  Mobalytics は `GAMERS NET, INC.`/US、DPM は `DPMLOL SAS`/FR）の有効な Authenticode 署名が必要です。未署名や想定外の発行者 → 拒否し、
+  Mobalytics は `GAMERS NET, INC.`/US、DPM は `DPMLOL SAS`/FR、League of Legends のインストーラーは `Riot Games, Inc.`/US）の有効な Authenticode 署名が必要です。未署名や想定外の発行者 → 拒否し、
   Windows の「インストールされているアプリ」を使うよう案内します；
 - ツール自身は Windows レジストリに書き込みません：`Uninstall` キーを**読む**だけです；
 - セットアップがアプリを起動してしまう場合（Mobalytics）は閉じます — アプリはゲームと一緒に起動します。
@@ -338,12 +342,12 @@ Riot Client の「言語」設定はランチャーの言語を変えるだけ�
 
 - **コードは公開。** コードはすべて `app\` に平文（PowerShell）で置かれ、このリポジトリと同一です。`setup.bat` は 1 行だけです。
 - **PC の外には何も送りません。** アカウントもテレメトリーもサーバーもありません。インターネットを使うのは、
-  チェックした補助アプリのダウンロード、テキスト強制モードのテキストファイル（Riot 公式 CDN）、そして GitHub での
+  チェックした補助アプリのダウンロード、ご希望の場合の League of Legends 公式インストーラー、テキスト強制モードのテキストファイル（Riot 公式 CDN）、そして GitHub での
   アップデート確認（無効化できます）だけです。
 - **管理者としては実行しません。** Windows レジストリは読み取りのみで、書き込みません。書き込むのは設定
   （`%LOCALAPPDATA%\hex-launcher\` または `data\`）、ショートカット（デスクトップ、スタートメニュー）、そして
   テキスト強制モードではゲームのテキストファイル 2 つだけです。
-- **クリックなしでは何もしません。** 補助アプリのインストール・アンインストールは「適用」の後だけで、実行内容の一覧が
+- **クリックなしでは何もしません。** League of Legends は、そのボタンをクリックした場合にのみインストールされます。補助アプリのインストール・アンインストールは「適用」の後だけで、実行内容の一覧が
   事前に表示されます。
 - **ゲームは変更しません**（テキスト強制モードを除く）：言語は Riot Client のローカル API で切り替えます。Riot Client
   自身の設定と同じ方法です。
@@ -356,7 +360,7 @@ Riot Client の「言語」設定はランチャーの言語を変えるだけ�
 |---|---|
 | `setup.bat` | **これをダブルクリック**（旧 `install.bat`）：セットアップアシスタントを開きます（1 つのウィンドウ：検出、補助アプリ、ショートカット）。インストール版：スタートメニューの **Hex Launcher** ショートカット |
 | `data/` | ポータブル版のみ：設定（`config.json`、ログ、合成したアイコン）を `setup.bat` の隣に保存します。インストール版：`%LOCALAPPDATA%\hex-launcher\` |
-| `LISEZMOI.txt` | 3 行のクイックスタート（仏／英） |
+| `README.txt` | クイックスタート（11 言語） |
 | `app/` | エンジン — 編集不要 |
 | `app/setup.ps1` | セットアップアシスタント（LoL テーマの単一ウィンドウ） |
 | `app/locales.json` | インストール時に選べる言語のカタログ（Riot のコード＋表示名） |
@@ -377,8 +381,9 @@ Riot Client の「言語」設定はランチャーの言語を変えるだけ�
 | `tests/` | Pester テスト（`Invoke-Pester -Path tests`） |
 | `tools/` | 開発専用、配布物には含まれません：`make-release.ps1`、`fetch-libzstd.ps1`（公式リリースから `libzstd.dll` を再ダウンロードし、ハッシュを検証）、`make-flag-icons.ps1`（ベクターロゴから `app/ico/` の全アイコンを再生成）、`make-logo-icon.ps1`（`logo-badges` セットのアイコンを再生成）、`watch-launch.ps1`（実機テスト：ゲームを起動し、テキストファイルへの書き込みを記録）、`logo/make-logo-svg.py` ＋ `logo/hex-launcher-logo-drawing.png` → `logo/hex-launcher-logo.svg`（オリジナル HL ロゴ、原本） |
 | `app/lib/icon.lib.ps1` / `icon-badge.lib.ps1` | `.ico` の読み書き、実行ファイルのアイコンのメモリ上での読み取り、補助アプリバッジと国バッジの合成 |
-| `app/lib/flag.lib.ps1` / `riot-install.lib.ps1` | GDI+ で描く国旗（アイコンと国バッジで共通の定義）；`RiotClientInstalls.json` から読む Riot Client と `LeagueClient.exe` の場所 |
-| `app/lib/i18n.lib.ps1` / `app/i18n/` | アシスタントとコンソールの翻訳：言語ごとの辞書 `fr.json` / `en.json` / `ja.json`（すべて同じキー） |
+| `app/lib/flag.lib.ps1` / `riot-install.lib.ps1` | GDI+ で描く国旗（アイコンと国バッジで共通の定義）；Riot 公式のファイルから読む Riot Client と `LeagueClient.exe` の場所 |
+| `app/lib/riot-game-install.lib.ps1` | League of Legends のインストール：お住まいの国のサーバー用の公式インストーラー、実行前に署名を確認 |
+| `app/lib/i18n.lib.ps1` / `app/i18n/` | アシスタントとコンソールの翻訳：言語ごとの辞書（`fr.json`、`en.json`、`ja.json` など、すべて同じキー） |
 | `app/ico/` | アイコンセット（フォルダーごとに 1 セット）：`flat/`（既定：HL ロゴの背後にフラットな国旗）と `classic/`（以前の立体アイコン）。各セットに基本アイコン＋言語ごとの国旗バージョン（`hex-launcher-xx.ico`）が入ります。この PC で合成された国旗＋バッジのアイコンは設定フォルダー（`icons\<セット>\companion\`）に置かれます。`original/` と `original-badges/` にはマーカー `icon-source.json` しかありません：インストール済みの `LeagueClient.exe` から参照するゲームの公式アイコンで、そのまま、または国と補助アプリのバッジをこの PC で合成して使います。`logo-badges/` には基本アイコン（枠も国旗もない HL ロゴ）だけが入り、その上に国と補助アプリのバッジをこの PC で合成します。`logo/` にはインストーラーと同じアイコンがバッジなしで入ります |
 
 ## 開発するには

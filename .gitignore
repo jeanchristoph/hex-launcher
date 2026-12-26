@@ -25,3 +25,7 @@ dist/
 
 # Propositions et essais visuels (jamais versionnes)
 tmp/
+###> claude/forge ###
+/.forge/branch/*/input/
+/.forge/branch/**/time-log.jsonl
+###< claude/forge ###

@@ -74,3 +74,15 @@ Describe 'Dictionnaires de traduction' {
         }
     }
 }
+
+Describe 'Notices des applis compagnon' {
+    It 'traduit chaque notice dans toutes les langues supportées' {
+        $missing = @()
+        foreach ($app in (Get-Content (Join-Path $here '..\app\companion-apps.json') -Raw -Encoding UTF8 | ConvertFrom-Json)) {
+            foreach ($notice in @($app.install.notice, $app.uninstall.notice | Where-Object { $_ })) {
+                foreach ($language in $SupportedUiLanguages) { if (-not $notice.$language) { $missing += "$($app.id) ($language)" } }
+            }
+        }
+        ($missing -join ' ; ') | Should BeNullOrEmpty
+    }
+}

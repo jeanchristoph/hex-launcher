@@ -1,0 +1,10 @@
+- [2026-12-26 15:41] Version 1.0.0 (choix utilisateur), notes de release validées. Suite complète : 1090 verts. Gravure vers dev et master, puis release GitHub.
+- [2026-12-26 15:38] T5 annulée (choix utilisateur) : recherche sur tous les disques retirée. Le chemin choisi à l'installation est déjà lu dans le yaml Riot, et sans ce yaml l'assistant reste bloqué de toute façon. Dernier recours : C:\Riot Games\League of Legends.
+- [2026-12-26 15:36] T5 (demande utilisateur) : dernier recours de recherche de LoL étendu à tous les disques fixes. Pas de parcours complet des disques pour un dossier renommé à la main.
+- [2026-12-26 15:32] T1 à T4 terminées : 1090 verts, installeur compilé hors dépôt avec 11 langues. Textes trop longs corrigés (de, ja, ru, es, pt, tr) grâce au contrôle de mise en page. Restent : icônes à refaire par un passage dans l'assistant, installation réelle de LoL à essayer. Non gravé.
+- [2026-12-26 15:31] README.txt : onze langues à la suite dans un seul fichier, et non l'anglais seul (choix utilisateur).
+- [2026-12-26 15:30] LISEZMOI.txt remplacé par README.txt, court et en anglais seulement (choix utilisateur) ; l'installeur retire l'ancien fichier lors d'une mise à jour.
+- [2026-12-26 15:29] LISEZMOI.txt supprimé (choix utilisateur) : doublon du README, à maintenir en 11 langues ; retiré de make-release, des README et de project.md.
+- [2026-12-26 15:28] LISEZMOI.txt traduit dans les huit langues, japonais ajouté (demande utilisateur), à la suite dans le même fichier. Textes FR du README validés par l'utilisateur.
+- [2026-12-26 15:20] T4 ajoutée (demande utilisateur) : README traduit dans les huit nouvelles langues.
+- [2026-12-26 15:19] Branche ouverte (demande utilisateur) : détection de LoL, installation depuis l'assistant, 8 langues choisies (es, de, it, pt, pl, tr, ru, ko). Cause de l'icône : associated_client vide dans RiotClientInstalls.json.

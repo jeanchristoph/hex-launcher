@@ -21,7 +21,15 @@
       "notice": {
         "fr": "Si Overwolf n'est pas encore installé, son installeur affiche sa fenêtre : suivez ses étapes (environ 1 min).",
         "en": "If Overwolf is not installed yet, its installer shows its own window: follow its steps (about 1 min).",
-        "ja": "Overwolf が未インストールの場合、そのインストーラーのウィンドウが表示されます。手順に従ってください（約 1 分）。"
+        "ja": "Overwolf が未インストールの場合、そのインストーラーのウィンドウが表示されます。手順に従ってください（約 1 分）。",
+        "es": "Si Overwolf aún no está instalado, su instalador muestra su propia ventana: sigue sus pasos (alrededor de 1 min).",
+        "de": "Falls Overwolf noch nicht installiert ist, öffnet dessen Installer ein eigenes Fenster: Folge den Schritten (etwa 1 Min.).",
+        "it": "Se Overwolf non è ancora installato, il suo programma di installazione mostra una propria finestra: segui i passaggi (circa 1 min).",
+        "pt": "Se o Overwolf ainda não estiver instalado, o instalador dele mostra a própria janela: siga as etapas (cerca de 1 min).",
+        "pl": "Jeśli Overwolf nie jest jeszcze zainstalowany, jego instalator wyświetli własne okno: wykonaj podane kroki (około 1 min).",
+        "tr": "Overwolf henüz yüklü değilse yükleyicisi kendi penceresini açar: adımları izleyin (yaklaşık 1 dk).",
+        "ru": "Если Overwolf ещё не установлен, его установщик откроет собственное окно: следуйте его шагам (около 1 мин).",
+        "ko": "Overwolf가 아직 설치되어 있지 않으면 자체 설치 창이 표시됩니다. 안내에 따라 진행하세요(약 1분)."
       },
       "fallback": "browser",
       "browserUrl": "https://www.overwolf.com/app/trebonius-porofessor.gg"
@@ -32,7 +40,15 @@
       "notice": {
         "fr": "Overwolf va ouvrir son menu de désinstallation avec Overwolf ET Porofessor cochés. Décochez Overwolf si vous l'utilisez pour d'autres applications, puis cliquez sur Uninstall.",
         "en": "Overwolf will open its uninstall menu with Overwolf AND Porofessor checked. Uncheck Overwolf if you use it for other applications, then click Uninstall.",
-        "ja": "Overwolf のアンインストールメニューが、Overwolf と Porofessor の両方にチェックが入った状態で開きます。他のアプリで Overwolf を使っている場合はチェックを外してから、Uninstall をクリックしてください。"
+        "ja": "Overwolf のアンインストールメニューが、Overwolf と Porofessor の両方にチェックが入った状態で開きます。他のアプリで Overwolf を使っている場合はチェックを外してから、Uninstall をクリックしてください。",
+        "es": "Overwolf abrirá su menú de desinstalación con Overwolf Y Porofessor marcados. Desmarca Overwolf si lo usas para otras aplicaciones y haz clic en Uninstall.",
+        "de": "Overwolf öffnet sein Deinstallationsmenü, in dem Overwolf UND Porofessor angehakt sind. Entferne den Haken bei Overwolf, wenn du es für andere Apps nutzt, und klicke dann auf Uninstall.",
+        "it": "Overwolf aprirà il suo menu di disinstallazione con Overwolf E Porofessor selezionati. Deseleziona Overwolf se lo usi per altre applicazioni, poi fai clic su Uninstall.",
+        "pt": "O Overwolf vai abrir o menu de desinstalação com Overwolf E Porofessor marcados. Desmarque Overwolf se você o usa com outros aplicativos e clique em Uninstall.",
+        "pl": "Overwolf otworzy menu odinstalowywania z zaznaczonymi pozycjami Overwolf ORAZ Porofessor. Odznacz Overwolf, jeśli używasz go z innymi aplikacjami, a następnie kliknij Uninstall.",
+        "tr": "Overwolf, kaldırma menüsünü hem Overwolf HEM DE Porofessor işaretli olarak açar. Overwolf'u başka uygulamalar için kullanıyorsanız işaretini kaldırın, ardından Uninstall'a tıklayın.",
+        "ru": "Overwolf откроет меню удаления, где отмечены и Overwolf, И Porofessor. Снимите отметку с Overwolf, если используете его для других приложений, затем нажмите Uninstall.",
+        "ko": "Overwolf가 Overwolf와 Porofessor가 모두 선택된 제거 메뉴를 엽니다. 다른 앱에서 Overwolf를 사용한다면 Overwolf 선택을 해제한 뒤 Uninstall을 클릭하세요."
       }
     }
   },

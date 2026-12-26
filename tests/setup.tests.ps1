@@ -40,6 +40,8 @@ function Reset-SetupTestState([hashtable]$Overrides = @{}) {
     $script:InstallState.SetupShortcutPath = ''
     $script:InstallState.IconSets          = @()
     $script:InstallState.PendingSelection  = $null
+    $script:InstallState.GameInstall       = $null
+    $script:InstallState.GameWatchTimer    = $null
     $script:InstallState.Controls          = @{}
     foreach ($key in $Overrides.Keys) { $script:InstallState[$key] = $Overrides[$key] }
 }
@@ -1127,7 +1129,7 @@ Describe 'Section « Compatibilité Riot » de la page Raccourcis' {
 
     It 'a un titre et une note traduits qui disent quand cocher la case' {
         try {
-            foreach ($language in @('fr', 'en', 'ja')) {
+            foreach ($language in $SupportedUiLanguages) {
                 Initialize-Translation $language | Out-Null
                 (Get-Text 'setup.shortcuts.riotCompatibility') | Should Not BeNullOrEmpty
                 (Get-Text 'setup.shortcuts.legacyLaunchHint') -match 'Riot' | Should Be $true
@@ -1279,7 +1281,7 @@ Describe 'Emplacement des raccourcis de la page Raccourcis' {
 
     It 'a un titre et deux cases traduits' {
         try {
-            foreach ($language in @('fr', 'en', 'ja')) {
+            foreach ($language in $SupportedUiLanguages) {
                 Initialize-Translation $language | Out-Null
                 foreach ($key in @('setup.shortcuts.locations', 'setup.shortcuts.location.desktop', 'setup.shortcuts.location.startMenu', 'setup.shortcuts.noLocation')) {
                     Get-Text $key | Should Not Be $key
@@ -1609,5 +1611,160 @@ Describe 'Numéro de version de l''assistant' {
     It 'affiche « Version <version> » dans la colonne, dans la langue de l''assistant' {
         Mock Get-InstalledVersion { '0.4.1' }
         Get-SetupVersionText | Should Be 'Version 0.4.1'
+    }
+}
+
+# ---------------------------------------------------------------- League of Legends absent
+
+Describe 'Page de détection sans League of Legends' {
+    Mock Test-Path { $true }
+    Mock Find-LeagueClientPath { $null }
+
+    function New-GameInstallTestState([hashtable]$Overrides = @{}) {
+        $content = New-Object System.Windows.Forms.Panel
+        $layout  = Get-SetupLayout 784 663
+        Reset-SetupTestState (@{ Config = (New-TestLaunchConfig); Layout = $layout; Controls = @{ Content = $content } } + $Overrides)
+    }
+
+    function Get-InstallButton {
+        return @($script:InstallState.Controls.Content.Controls | Where-Object { $_ -is [System.Windows.Forms.Button] -and $_.Text -eq (Get-Text 'setup.game.install') })
+    }
+
+    It 'propose le bouton d''installation, et tout tient dans la page' {
+        New-GameInstallTestState
+        Show-SetupDetectPage
+        @(Get-InstallButton).Count | Should Be 1
+        $bottom = ($script:InstallState.Controls.Content.Controls | ForEach-Object { $_.Bottom } | Measure-Object -Maximum).Maximum
+        $bottom | Should Not BeGreaterThan $script:InstallState.Layout.ContentHeight
+    }
+
+    It 'affiche l''avancement après le lancement de l''installeur et libère la page' {
+        New-GameInstallTestState
+        Mock Set-SetupBusy {}
+        Mock Start-LeagueInstall { New-LeagueInstallOutcome 'launched' 'C:\temp' }
+        Show-SetupDetectPage
+        Invoke-SetupGameInstall
+        $script:InstallState.Controls.GameInstallStatus.Text | Should Be (Get-Text 'setup.game.launched')
+        Assert-MockCalled Set-SetupBusy -Scope It -Exactly 1 -ParameterFilter { $Busy -eq $false }
+    }
+
+    It 'n''affiche rien quand l''autorisation de Windows a été refusée' {
+        New-GameInstallTestState @{ GameInstall = (New-LeagueInstallOutcome 'cancelled') }
+        Get-SetupGameInstallText | Should Be ''
+    }
+
+    It 'ne propose pas le bouton quand le jeu est installé' {
+        New-GameInstallTestState
+        Mock Find-LeagueClientPath { 'C:\Riot Games\League of Legends\LeagueClient.exe' }
+        Show-SetupDetectPage
+        @(Get-InstallButton).Count | Should Be 0
+    }
+}
+
+Describe 'Update-SetupGameWatch' {
+    Mock Show-SetupPage {}
+    Mock Update-SetupDetectedRiotPaths {}
+
+    It 'ne fait rien tant que le jeu manque ou pendant une action longue' {
+        Reset-SetupTestState
+        Mock Test-SetupGameInstalled { $false }
+        Update-SetupGameWatch
+        Mock Test-SetupGameInstalled { $true }
+        $script:InstallState.IsBusy = $true
+        Update-SetupGameWatch
+        Assert-MockCalled Show-SetupPage -Scope It -Exactly 0
+    }
+
+    It 'redessine la page de détection quand le jeu apparaît' {
+        Reset-SetupTestState
+        Mock Test-SetupGameInstalled { $true }
+        Update-SetupGameWatch
+        Assert-MockCalled Update-SetupDetectedRiotPaths -Scope It -Exactly 1
+        Assert-MockCalled Show-SetupPage -Scope It -Exactly 1 -ParameterFilter { $StepId -eq 'detect' }
+    }
+
+    It 'laisse une autre page en place et relève seulement les chemins' {
+        Reset-SetupTestState @{ StepId = 'shortcuts' }
+        Mock Test-SetupGameInstalled { $true }
+        Update-SetupGameWatch
+        Assert-MockCalled Update-SetupDetectedRiotPaths -Scope It -Exactly 1
+        Assert-MockCalled Show-SetupPage -Scope It -Exactly 0
+    }
+}
+
+Describe 'Update-SetupDetectedRiotPaths' {
+    It 'remplace un chemin mort par celui que Riot déclare et garde un chemin valide' {
+        Reset-SetupTestState @{ Config = (New-TestLaunchConfig) }
+        Mock Find-RiotClientPath { 'D:\Riot Client\RiotClientServices.exe' }
+        Mock Test-Path { $Path -eq 'C:\ProgramData\lol.yaml' }
+        Mock Save-LaunchRiotPaths { $true }
+        Update-SetupDetectedRiotPaths
+        Assert-MockCalled Save-LaunchRiotPaths -Scope It -Exactly 1 -ParameterFilter {
+            $Paths.RiotClientPath -eq 'D:\Riot Client\RiotClientServices.exe' -and $Paths.ProductSettingsPath -eq 'C:\ProgramData\lol.yaml'
+        }
+    }
+}
+
+Describe 'Page finale sans League of Legends' {
+    It 'rappelle de rouvrir Hex Launcher après l''installation, seulement si le jeu manque' {
+        $content = New-Object System.Windows.Forms.Panel
+        Reset-SetupTestState @{ Config = (New-TestLaunchConfig); Layout = (Get-SetupLayout 784 663); Controls = @{ Content = $content } }
+        Mock Find-LeagueClientPath { $null }
+        Show-SetupDonePage
+        @($content.Controls | Where-Object { $_.Text -eq (Get-Text 'setup.game.notInstalled') }).Count | Should Be 1
+        $content.Controls.Clear()
+        Mock Find-LeagueClientPath { 'C:\LeagueClient.exe' }
+        Show-SetupDonePage
+        @($content.Controls | Where-Object { $_.Text -eq (Get-Text 'setup.game.notInstalled') }).Count | Should Be 0
+    }
+}
+
+# ---------------------------------------------------------------- Mise en page dans chaque langue
+
+Describe 'Textes de l''assistant dans chaque langue' {
+    $wrap = [System.Windows.Forms.TextFormatFlags]::WordBreak
+
+    # Texte plus grand que son contrôle : « langue : texte (besoin > place) » ; la case à cocher réserve 20 px à sa coche
+    function Get-ClippedTexts([object[]]$Controls, [string]$Language) {
+        foreach ($control in $Controls) {
+            if ($control -is [System.Windows.Forms.ListBox] -and $control -isnot [System.Windows.Forms.CheckedListBox]) {
+                $room = $control.Width - [System.Windows.Forms.SystemInformation]::VerticalScrollBarWidth
+                foreach ($item in $control.Items) { if ([System.Windows.Forms.TextRenderer]::MeasureText($item, $control.Font).Width -gt $room) { "$Language : $item (liste)" } }
+            }
+            $isLabel = $control -is [System.Windows.Forms.Label]
+            $margin  = if ($control -is [System.Windows.Forms.CheckBox]) { 20 } elseif ($isLabel) { 0 } elseif ($control -is [System.Windows.Forms.Button]) { 8 } else { continue }
+            if (-not $control.Text) { continue }
+            $bounds = New-Object System.Drawing.Size(($control.Width - $margin), 0)
+            $needed = if ($isLabel) { [System.Windows.Forms.TextRenderer]::MeasureText($control.Text, $control.Font, $bounds, $wrap) } else { [System.Windows.Forms.TextRenderer]::MeasureText($control.Text, $control.Font) }
+            if ($needed.Width -gt $bounds.Width -or $needed.Height -gt $control.Height) { "$Language : $($control.Text) ($needed > $($control.Size))" }
+        }
+    }
+
+    It 'tient dans la fenêtre sur toutes les pages, League of Legends installé ou non' {
+        Mock Read-LaunchConfig { New-TestLaunchConfig }
+        Mock Find-LeagueClientPath { $null }
+        Mock Get-AllExistingLaunchShortcuts { @() }
+        Mock Get-InstalledCompanionApps { @() }
+        Mock Start-SetupGameWatch {}
+        Mock Test-Path { $false } -ParameterFilter { $Path -like 'C:\Riot\*' -or $Path -like 'C:\ProgramData\lol*' }
+        $clipped = @()
+        try {
+            foreach ($language in $SupportedUiLanguages) {
+                Initialize-Translation $language | Out-Null
+                Reset-SetupTestState @{ Config = (New-TestLaunchConfig @() $RiotClientDefault $ProductSettings) }
+                $form = New-SetupWindow
+                foreach ($step in $SetupSteps) {
+                    $outcomes = if ($step -eq 'detect') { @('launched', 'untrusted', 'browser') } else { @('') }
+                    foreach ($kind in $outcomes) {
+                        $script:InstallState.GameInstall = if ($kind) { New-LeagueInstallOutcome $kind } else { $null }
+                        Show-SetupPage $step
+                        $clipped += @(Get-ClippedTexts @(@($script:InstallState.Controls.Content.Controls) + @($form.Controls) + @($script:InstallState.Controls.StepLabels.Values)) $language)
+                    }
+                }
+                $form.Dispose()
+            }
+        }
+        finally { Initialize-Translation 'fr' | Out-Null }
+        (@($clipped | Select-Object -Unique) -join "`n") | Should BeNullOrEmpty
     }
 }

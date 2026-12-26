@@ -13,8 +13,8 @@
 ```
 lol/  (dépôt hex-launcher)
 ├── setup.bat                  # Point d'entrée utilisateur : lance app\setup.ps1 sans console
-├── LISEZMOI.txt                 # Démarrage rapide FR/EN
-├── README.md / .fr.md / .ja.md  # Mention légale Riot en tête
+├── README.txt                  # Démarrage rapide, onze langues à la suite (remplace LISEZMOI.txt)
+├── README.md / .<langue>.md     # 11 langues (celles de $SupportedUiLanguages), mention légale Riot en tête
 ├── LICENSE, .gitignore, .gitattributes
 ├── tests/                       # Pester 3.4 : *.tests.ps1 + companion-test-helpers.ps1 — Invoke-Pester -Path tests (dev, hors release)
 ├── data/                        # Version portable seulement (gitignoré) : dossier des données à côté de setup.bat
@@ -37,7 +37,8 @@ lol/  (dépôt hex-launcher)
     ├── lib/palette.lib.ps1      # Palette réduite (8 teintes) + atténuation ($PaletteMuting) partagées : drapeaux (générateur) et pastilles compagnon (runtime) ; voile mêlé en lumière linéaire = GDI+ HighQuality
     ├── lib/icon-set.lib.ps1     # Jeux d'icônes : Get-IconSets (sous-dossiers de ico\ avec hex-launcher.ico ou icon-source.json, ordre fixe $IconSetDisplayOrder), repli flat, préféré original-badges (présélection), Resolve-IconSet avec repli, Get-IconSetSource ; libellés traduits iconSet.<camelCase> côté setup (jeu externe league-client, badges)
     ├── lib/flag.lib.ps1         # Drapeaux GDI+ ($FlagDrawings, une définition pour les icônes et les pastilles pays) ; New-FlagBitmap neutre, résolveur de couleur optionnel injecté par le générateur
-    ├── lib/riot-install.lib.ps1 # RiotClientInstalls.json (fichier officiel Riot, lecture seule) : Find-RiotClientPath, Find-LeagueClientPath (associated_client → LeagueClient.exe)
+    ├── lib/riot-install.lib.ps1 # RiotClientInstalls.json (fichier officiel Riot, lecture seule) : Find-RiotClientPath, Find-LeagueClientPath (associated_client, puis product_install_full_path de product_settings.yaml, puis C:\Riot Games\League of Legends → LeagueClient.exe) ; associated_client peut être vide, jeu installé
+    ├── lib/riot-game-install.lib.ps1 # Installeur officiel Riot (live.<serveur>.exe, serveur déduit du pays de Windows, repli euw), signature « Riot Games, Inc. »/US exigée ; le jeu est ensuite téléchargé par le Riot Client — setup.ps1 guette son apparition (Start-SetupGameWatch, 3 s)
     ├── lib/forced-text.lib.ps1  # Texte forcé : pose (fichiers texte de B sous les noms de A, locale Riot = A = voix) et restauration ; marqueur %LOCALAPPDATA%\hex-launcher\forced-text-state.json
     ├── lib/riot-text-files.lib.ps1 # Game.ok + Game.manifest (lecture seule), garde « même id de manifest », cache %LOCALAPPDATA%\hex-launcher\text\<manifestId>\<locale>\
     ├── lib/riot-cdn.lib.ps1     # CDN public Riot : plages HTTP Range par bundle, hôte *.riotcdn.net imposé, écriture .part puis renommage
@@ -51,7 +52,7 @@ lol/  (dépôt hex-launcher)
     ├── lib/update-prompt.lib.ps1  # Fenêtre « Mise à jour disponible » (Installer / Plus tard, case « Ne plus me demander… »)
     ├── lib/update-install.lib.ps1 # Téléchargement vérifié, installeur /VERYSILENT ou remplacement portable fichier par fichier (data\ intact), Invoke-SplashUpdate
     ├── remove-shortcuts.ps1     # Appelé par le désinstalleur Inno : retire les raccourcis de CETTE copie du Bureau et du menu Démarrer, dossier du menu retiré s'il est vide
-    ├── i18n/{fr,en,ja}.json     # Dictionnaires plats section.cle → texte, mêmes clés partout (test de catalogue)
+    ├── i18n/<langue>.json       # fr en ja es de it pt pl tr ru ko ; Dictionnaires plats section.cle → texte, mêmes clés partout (test de catalogue)
     ├── locales.json             # Catalogue des locales Riot (code, label natif, default)
     ├── companion-apps.json      # Catalogue des applis compagnon (signer, processNames, launch, detect, install, uninstall)
     └── ico/                     # hex-launcher-setup.ico (engrenage du raccourci de configuration, commun) ; jeux d'icônes : un dossier par jeu (flat/ = défaut, généré par tools/make-flag-icons.ps1 ; classic/ = anciennes), hex-launcher[-xx].ico ; original/ et original-badges/ = icon-source.json seul (icône de LeagueClient.exe référencée, nue ou avec pastilles pays + compagnon) ; logo-badges/ = hex-launcher.ico (logo HL seul, généré) + icon-source.json source set-base (pastilles composées sur l'.ico du jeu) ; icônes composées sur le poste : icons\<jeu>\companion\ du dossier des données
@@ -61,7 +62,7 @@ lol/  (dépôt hex-launcher)
 - Version installée : menu Démarrer « Hex Launcher\Hex Launcher » (dossier partagé avec les raccourcis de jeu ; racine jusqu'à 0.4.x, retiré par `[InstallDelete]`) → `setup.bat` ; désinstallation Inno → `app\remove-shortcuts.ps1`
 - Mise à jour : `launch-lol.ps1` (pendant le splash, avant ses actions ; installée → relance du nouveau lanceur avec les mêmes arguments, verrou libéré) et `setup.ps1` (avant la fenêtre ; relance de setup.bat). Copie `source` (dépôt, zip ≤ 0.3.2) : aucune vérification
 - `setup.bat` → `app\setup.ps1` (assistant unique ; codes 0 ok, 1 erreur, 2 annulé ; page Raccourcis : langues × compagnons + jeu d'icônes avec aperçu). Les trois scripts moteur restent exécutables seuls en mode script
-- `-Language fr|en|ja` (optionnel) sur `setup.ps1` et les trois scripts moteur ; défaut : `Get-UICulture` de Windows, repli anglais ; sélecteur dans la fenêtre
+- `-Language <code>` (un de `$SupportedUiLanguages`, optionnel) sur `setup.ps1` et les trois scripts moteur ; défaut : `Get-UICulture` de Windows, repli anglais ; sélecteur dans la fenêtre
 - `manage-companion-app.ps1 -Apps <ids|none> [-UninstallOthers] [-Force] [-DryRun]` (mode script)
 - `create-shortcuts.ps1 -Locales ja_JP,ko_KR -Companions blitz,opgg` ; raccourci → `launch-lol.ps1 -Locale xx_XX [-Companion <id>]`
 - Raccourci `.lnk` → `powershell.exe -WindowStyle Hidden -File launch-lol.ps1 -Locale xx_XX`
@@ -69,7 +70,7 @@ lol/  (dépôt hex-launcher)
 - Texte forcé : `create-shortcuts.ps1 -Locales ja_JP -TextLocale fr_FR` → raccourci `League of Legends JP-FR` → `launch-lol.ps1 -Locale ja_JP -TextLocale fr_FR` (-Locale = voix)
 
 ## Detected conventions
-- Naming: fonctions PowerShell `Verb-Noun` approuvés (`Read-LaunchConfig`, `Test-CompanionAppEnabled`, `Find-CompanionApp`) ; booléens `Test-*` ; fichiers kebab-case ; commentaires et messages utilisateur en français, README trilingue
+- Naming: fonctions PowerShell `Verb-Noun` approuvés (`Read-LaunchConfig`, `Test-CompanionAppEnabled`, `Find-CompanionApp`) ; booléens `Test-*` ; fichiers kebab-case ; commentaires et messages utilisateur en français, README en 11 langues
 - Architecture: scripts autonomes + une lib dot-sourcée (`lib/`) partagée par detect-config et manage-companion-app ; bloc Main gardé par `$MyInvocation.InvocationName -ne '.'` pour être testable ; chaque script = sections `# ---- Config / Splash / Étapes / Main` avec fonctions pures en haut et un bloc Main en bas ; config lue via `ConvertFrom-Json` avec le pattern `| ForEach-Object { $_ }` pour déplier les tableaux (PS 5.1)
 - Error handling: `throw` sur config manquante ; dégradation gracieuse sur appli compagnon introuvable (warning dans le splash, jeu lancé quand même) ; `-ErrorAction SilentlyContinue` sur les kills de process ; `-DryRun` pour tester sans effet de bord
 - Encodage: scripts `.ps1` en **UTF-8 avec BOM** (obligatoire, sinon le splash affiche des caractères corrompus) ; `config.json` écrit en UTF-8 sans BOM
@@ -77,7 +78,7 @@ lol/  (dépôt hex-launcher)
 - Tests: Pester 3.4 (livré avec PS 5.1), mocks sur registre/process/réseau, `Assert-MockCalled -Scope It -Exactly` (un Mock dans un It survit jusqu'à la fin du Describe) ; `.Count` sur un PSCustomObject seul rend vide → envelopper avec `@()` ; `return` déroule un tableau vide en rien → l'appelant enveloppe toujours dans `@()`, jamais de virgule unaire (elle imbrique quand l'appelant fait déjà `@()`)
 - WebClient `*TaskAsync` : toujours démarré par `Start-DetachedWebTask` (contexte de synchronisation nul) — sous WinForms, la fin passe sinon par la file de messages et un `Task.Wait` bloque jusqu'au délai
 - Messages console dans une fonction à valeur de retour → `Write-Host`, jamais une chaîne nue (elle polluerait le pipeline de retour)
-- i18n : aucune chaîne utilisateur littérale dans `setup.ps1`, `manage-companion-app.ps1`, `create-shortcuts.ps1`, `detect-config.ps1` — tout passe par `Get-Text 'section.cle' args` (placeholders `{0}` .NET, pluriels par clés `.one`/`.many`) ; les textes sont lus à l'affichage, jamais figés dans une variable de script (la langue change en cours de route). Les throw/warnings des libs (intégrité catalogue, .ico) restent en français. Valeur traduisible d'un catalogue JSON → objet `{ fr, en, ja }` lu par `Get-LocalizedValue`. Chaque fichier de tests force `Initialize-Translation 'fr'` après le dot-sourcing : les assertions restent indépendantes de la langue de Windows. Les scripts dot-sourcés rechargent la lib i18n (état remis à `$null`) → `setup.ps1` initialise la traduction APRÈS tous ses dot-sourcings
+- i18n : aucune chaîne utilisateur littérale dans `setup.ps1`, `manage-companion-app.ps1`, `create-shortcuts.ps1`, `detect-config.ps1` — tout passe par `Get-Text 'section.cle' args` (placeholders `{0}` .NET, pluriels par clés `.one`/`.many`) ; les textes sont lus à l'affichage, jamais figés dans une variable de script (la langue change en cours de route). Les throw/warnings des libs (intégrité catalogue, .ico) restent en français. Valeur traduisible d'un catalogue JSON → objet `{ fr, en, ja… }`, une clé par langue supportée (test de catalogue). Ajouter une langue : `$SupportedUiLanguages` + `$UiLanguageLabels`, `i18n\<code>.json`, notices de companion-apps.json, `[Languages]` et `OpenSetup` du .iss, README + make-release ; le test « Textes de l'assistant dans chaque langue » signale tout texte tronqué. Lu par `Get-LocalizedValue`. Chaque fichier de tests force `Initialize-Translation 'fr'` après le dot-sourcing : les assertions restent indépendantes de la langue de Windows. Les scripts dot-sourcés rechargent la lib i18n (état remis à `$null`) → `setup.ps1` initialise la traduction APRÈS tous ses dot-sourcings
 
 - C# via Add-Type : compilateur CodeDom du .NET Framework = C# 5 (pas de filtre `when`, pas d'interpolation `$""`) ; `.cs` en UTF-8 avec BOM (sinon csc lit en ANSI) ; compilation paresseuse (au premier besoin, jamais au dot-sourcing : ~1 s par lancement sinon)
 - Noms de raccourcis en ASCII : WScript.Shell convertit les chemins en ANSI (un « ⁄ » U+2044 y redevient « / »)

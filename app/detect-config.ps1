@@ -19,16 +19,14 @@ param(
     [string]$OutputPath,
     [switch]$Force,
 
-    # Langue des messages : fr, en ou ja (défaut : langue de Windows, sinon anglais)
+    # Langue des messages : code de $SupportedUiLanguages, ex. fr (défaut : langue de Windows, sinon anglais)
     [string]$Language
 )
-
-$ProductSettings = Join-Path $env:ProgramData 'Riot Games\Metadata\league_of_legends.live\league_of_legends.live.product_settings.yaml'
 
 . (Join-Path $PSScriptRoot 'lib\i18n.lib.ps1')
 . (Join-Path $PSScriptRoot 'lib\companion-app.lib.ps1')
 . (Join-Path $PSScriptRoot 'lib\app-data.lib.ps1')
-. (Join-Path $PSScriptRoot 'lib\riot-install.lib.ps1')   # Find-RiotClientPath : RiotClientInstalls.json, fichier officiel de Riot
+. (Join-Path $PSScriptRoot 'lib\riot-install.lib.ps1')   # Find-RiotClientPath, $ProductSettings : fichiers officiels de Riot
 $CompanionCatalogPath = Join-Path $PSScriptRoot 'companion-apps.json'
 
 # Ajouter une appli : une entrée dans companion-apps.json (voir README.md).

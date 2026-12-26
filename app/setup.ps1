@@ -28,7 +28,7 @@ param(
     # Dossier du menu Démarrer (défaut : Programs\Hex Launcher de l'utilisateur courant)
     [string]$StartMenuDestination = (Join-Path ([Environment]::GetFolderPath('Programs')) 'Hex Launcher'),
 
-    # Langue de l'assistant : fr, en ou ja (défaut : langue de Windows, sinon anglais)
+    # Langue de l'assistant : code de $SupportedUiLanguages, ex. fr (défaut : langue de Windows, sinon anglais)
     [string]$Language
 )
 
@@ -38,6 +38,7 @@ param(
 . (Join-Path $PSScriptRoot 'manage-companion-app.ps1')
 . (Join-Path $PSScriptRoot 'create-shortcuts.ps1') -Destination $Destination -StartMenuDestination $StartMenuDestination
 . (Join-Path $PSScriptRoot 'lib\app-data.lib.ps1')
+. (Join-Path $PSScriptRoot 'lib\riot-game-install.lib.ps1')
 . (Join-Path $PSScriptRoot 'lib\update-prompt.lib.ps1')
 . (Join-Path $PSScriptRoot 'lib\update-install.lib.ps1')
 
@@ -75,6 +76,8 @@ $script:InstallState = @{
     ExistingShortcuts = @()
     ShortcutPaths    = @()
     SetupShortcutPath = ''
+    GameInstall      = $null   # dernier résultat de Start-LeagueInstall, $null tant que le bouton n'a pas servi
+    GameWatchTimer   = $null   # guette l'apparition du jeu tant qu'il est introuvable
     PendingSelection = $null   # cases cochées à restaurer au redessin de la page (changement de langue)
     Form             = $null
     Layout           = $null
@@ -82,7 +85,7 @@ $script:InstallState = @{
 }
 
 # Contrôles propres à une page : remis à zéro à chaque affichage, pour ne jamais lire un contrôle détruit
-$SetupPageControlNames = @('Log', 'AppList', 'UninstallBox', 'LocaleList', 'CompanionList', 'RiotPathBoxes', 'RiotPathStatuses', 'ForcedTextBox', 'ForcedTextList', 'ForcedTextWarning')
+$SetupPageControlNames = @('Log', 'AppList', 'UninstallBox', 'LocaleList', 'CompanionList', 'RiotPathBoxes', 'RiotPathStatuses', 'ForcedTextBox', 'ForcedTextList', 'ForcedTextWarning', 'GameInstallStatus')
 
 # Dossier d'installation habituel de Riot : point de départ de « Parcourir… » quand le chemin courant ne mène nulle part
 $SetupRiotGamesFolder = 'C:\Riot Games'
@@ -741,10 +744,12 @@ function Show-SetupDetectPage {
     $state.Controls.RiotPathStatuses = @{}
     $controls = @(
         (New-ThemedLabel (Get-Text 'setup.detect.intro') 0 0 $width 48 'Muted')
-        (New-ThemedLabel (Get-ConfigStatusText $state.ConfigCreated $SetupConfigPath) 0 50 $width 22 'Accent')
     )
-    $top    = 78
-    $inputs = @()
+    $isGameMissing = -not (Find-LeagueClientPath)
+    $header    = if ($isGameMissing) { New-SetupGameInstallControls 50 $width } else { New-SetupConfigStatusControls 50 $width }
+    $controls += $header.Controls
+    $top       = 50 + $header.Height
+    $inputs    = @($header.Inputs)
     foreach ($item in $state.DetectionItems) {
         $built = if (Test-DetectionItemEditable $item) { New-RiotPathItemControls $item $top $width } else { New-DetectionItemControls $item $top $width }
         $controls += $built.Controls
@@ -757,7 +762,99 @@ function Show-SetupDetectPage {
         $state.Controls.UpdateCheckBox
         (New-ThemedLabel (Get-Text 'setup.detect.checkUpdatesHint') 20 ($top + 26) ($width - 20) 34 'Muted' 8.25))
     Add-SetupContent $controls
+    if ($isGameMissing) { Start-SetupGameWatch }
 }
+
+function New-SetupConfigStatusControls([int]$Top, [int]$Width) {
+    return @{ Controls = @(New-ThemedLabel (Get-ConfigStatusText $script:InstallState.ConfigCreated $SetupConfigPath) 0 $Top $Width 22 'Accent'); Inputs = @(); Height = 28 }
+}
+
+# ---------------------------------------------------------------- League of Legends absent (page 1)
+
+$SetupGameInstallButtonWidth = 230
+$SetupGameWatchIntervalMs    = 3000
+
+# Prend la place de la ligne config.json : bouton à gauche, avancement à droite (3 lignes en petits caractères)
+function New-SetupGameInstallControls([int]$Top, [int]$Width) {
+    $left   = $SetupGameInstallButtonWidth + 12
+    $button = New-ThemedButton (Get-Text 'setup.game.install') 0 $Top $SetupGameInstallButtonWidth 36 $true
+    $status = New-ThemedLabel (Get-SetupGameInstallText) $left $Top ($Width - $left) 46 'Accent' 8.25
+    $button.Add_Click({ Invoke-SetupSafely { Invoke-SetupGameInstall } })
+    $script:InstallState.Controls.GameInstallStatus = $status
+    return @{ Controls = @($button, $status); Inputs = @($button); Height = 54 }
+}
+
+# Avancement dans la langue active ; '' avant le premier clic ou si l'utilisateur a refusé l'autorisation de Windows
+function Get-SetupGameInstallText {
+    $outcome = $script:InstallState.GameInstall
+    if ($null -eq $outcome -or $outcome.Kind -eq 'cancelled') { return '' }
+    return Get-Text "setup.game.$($outcome.Kind)"
+}
+
+function Invoke-SetupGameInstall {
+    $state = $script:InstallState
+    $state.Controls.GameInstallStatus.Text = Get-Text 'setup.game.downloading'
+    Set-SetupBusy $true
+    try     { $state.GameInstall = Start-LeagueInstall ([System.Globalization.RegionInfo]::CurrentRegion.TwoLetterISORegionName) }
+    finally { Set-SetupBusy $false }
+    $state.Controls.GameInstallStatus.Text = Get-SetupGameInstallText
+}
+
+# Guette aussi un jeu installé sans le bouton (page officielle, Riot Client déjà ouvert)
+function Start-SetupGameWatch {
+    $state = $script:InstallState
+    if ($null -ne $state.GameWatchTimer -or $null -eq $state.Form) { return }
+    $timer = New-Object System.Windows.Forms.Timer
+    $timer.Interval = $SetupGameWatchIntervalMs
+    $timer.Add_Tick({ Invoke-SetupSafely { Update-SetupGameWatch } })
+    $state.GameWatchTimer = $timer
+    $timer.Start()
+}
+
+function Stop-SetupGameWatch {
+    $state = $script:InstallState
+    if ($null -eq $state.GameWatchTimer) { return }
+    $state.GameWatchTimer.Stop()
+    $state.GameWatchTimer.Dispose()
+    $state.GameWatchTimer = $null
+}
+
+# Riot écrit le fichier de langue et LeagueClient.exe à quelques instants d'écart : les deux sont attendus
+function Test-SetupGameInstalled {
+    return [bool](Find-LeagueClientPath) -and (Test-SetupPathPresent $ProductSettings)
+}
+
+function Update-SetupGameWatch {
+    $state = $script:InstallState
+    if ($state.IsBusy -or -not (Test-SetupGameInstalled)) { return }
+    Stop-SetupGameWatch
+    Update-SetupDetectedRiotPaths
+    if ($state.StepId -ne 'detect') { return }
+    $state.PendingSelection = Get-SetupPageSelection
+    $state.PendingSelection.Remove('RiotPaths')
+    Show-SetupPage 'detect'
+}
+
+# Un chemin (saisi sur la page, sinon enregistré) qui ne mène nulle part prend l'emplacement que Riot déclare maintenant
+function Update-SetupDetectedRiotPaths {
+    $state    = $script:InstallState
+    $paths    = Get-LaunchRiotPaths $state.Config
+    $detected = @{ RiotClientPath = (Find-RiotClientPath); ProductSettingsPath = $ProductSettings }
+    if ($null -ne $state.Controls.RiotPathBoxes) { $paths = Get-SetupRiotPathInputs }
+    foreach ($key in @($detected.Keys)) {
+        if (-not (Test-SetupPathPresent (ConvertTo-LaunchPathValue $paths[$key]))) { $paths[$key] = $detected[$key] }
+    }
+    Save-LaunchRiotPaths $state.Config $SetupConfigPath $paths | Out-Null
+}
+
+# À la fermeture de l'assistant ; un installeur encore ouvert garde son fichier dans le dossier temporaire
+function Clear-SetupGameInstall {
+    Stop-SetupGameWatch
+    $outcome = $script:InstallState.GameInstall
+    if ($null -ne $outcome -and $null -ne $outcome.Process -and $outcome.Process.HasExited) { Remove-LeagueInstallerFolder $outcome.Folder }
+}
+
+# ---------------------------------------------------------------- Mises à jour (page 1)
 
 # Case cochée par défaut : décochée, le lanceur n'interroge plus GitHub
 function New-SetupUpdateCheckBox($State, [int]$Left, [int]$Top, [int]$Width) {
@@ -1186,6 +1283,10 @@ function Show-SetupDonePage {
         $controls += New-ThemedLabel $line 0 $top $width 46 'Danger'
         $top += 52
     }
+    if (-not (Find-LeagueClientPath)) {
+        $controls += New-ThemedLabel (Get-Text 'setup.game.notInstalled') 0 $top $width 46 'Danger'
+        $top += 52
+    }
     $controls += New-ThemedLabel (Get-Text 'setup.done.hint') 0 ($top + 8) $width 60 'Muted'
     Add-SetupContent $controls
 }
@@ -1333,6 +1434,7 @@ function Start-SetupWizard {
     $form = New-SetupWindow
     Show-SetupPage 'detect'
     [void]$form.ShowDialog()
+    Clear-SetupGameInstall
     $form.Dispose()
     return $script:InstallState.ExitCode
 }

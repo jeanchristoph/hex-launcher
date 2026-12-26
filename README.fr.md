@@ -1,6 +1,6 @@
 ﻿# Hex Launcher
 
-[English](README.md) · **Français** · [日本語](README.ja.md)
+[English](README.md) · **Français** · [日本語](README.ja.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [Русский](README.ru.md) · [한국어](README.ko.md)
 
 > **Projet non affilié à Riot Games.** Riot Games ne soutient ni ne sponsorise ce projet. League of Legends et Riot Games sont des marques ou marques déposées de Riot Games, Inc.
 
@@ -15,8 +15,9 @@ installe, et on obtient un raccourci par langue × appli compagnon
 (`League of Legends JP - Blitz`, `League of Legends JP - Porofessor`…).
 
 > **Aucune donnée collectée, aucune télémétrie, aucun compte.** L'outil ne parle qu'au Riot Client de votre PC, ne va sur
-> Internet que pour une appli compagnon que vous avez cochée et pour vérifier s'il existe une nouvelle version
-> (désactivable), refuse le mode administrateur et n'installe rien sans votre clic sur *Appliquer*. `setup.bat` tient en une ligne, tout le code est en clair. Détails : [Confiance](#confiance).
+> Internet que pour une appli compagnon que vous avez cochée, pour installer League of Legends si vous le demandez et
+> pour vérifier s'il existe une nouvelle version (désactivable), refuse le mode administrateur et n'installe rien sans
+> votre clic. `setup.bat` tient en une ligne, tout le code est en clair. Détails : [Confiance](#confiance).
 
 ## Installer
 
@@ -48,7 +49,9 @@ Les mises à jour suivantes se proposent d'elles-mêmes au lancement. Détails :
      les applis compagnon du catalogue déjà installées, puis écrit `config.json` (jamais écrasé s'il existe déjà :
      les réglages manuels sont conservés). Les deux chemins Riot sont affichés dans des champs modifiables avec un
      bouton *Parcourir…* : un chemin faux se corrige sur place, est enregistré sur *Suivant*, et reste signalé en
-     rouge tant qu'il ne mène pas à un vrai fichier ;
+     rouge tant qu'il ne mène pas à un vrai fichier. Si League of Legends n'est pas installé, un bouton le propose :
+     l'installeur officiel de Riot est téléchargé, sa signature vérifiée, puis il est lancé. Le jeu s'installe ensuite
+     depuis le Riot Client, une fois connecté à votre compte ;
    - **[2/3] Applis compagnon** — une boîte de dialogue liste chaque appli du catalogue avec une case à cocher,
      pré-cochée d'après le choix précédent (sinon d'après ce qui est installé). Les applis cochées absentes sont
      installées. Une case à part, **décochée par défaut**, permet aussi de désinstaller les applis décochées
@@ -67,10 +70,11 @@ Les mises à jour suivantes se proposent d'elles-mêmes au lancement. Détails :
 Pour ajouter ou retirer des langues ou des applis compagnon plus tard : double-cliquer sur **Hex Launcher**
 (ou relancer `setup.bat`).
 
-L'assistant lui-même parle **français, anglais et japonais** : il s'ouvre dans la langue d'affichage de Windows
+L'assistant lui-même parle **français, anglais, japonais, espagnol, allemand, italien, portugais (Brésil), polonais,
+turc, russe et coréen** : il s'ouvre dans la langue d'affichage de Windows
 (anglais pour toute autre langue) et le sélecteur en bas de la colonne de gauche bascule à tout moment sans
 perdre ce qui est coché. Pour forcer une langue : `powershell -File app\setup.ps1 -Language ja`
-(même paramètre `-Language fr|en|ja` sur `detect-config.ps1`, `manage-companion-app.ps1` et `create-shortcuts.ps1`).
+(même paramètre `-Language fr|en|ja|es|de|it|pt|pl|tr|ru|ko` sur `detect-config.ps1`, `manage-companion-app.ps1` et `create-shortcuts.ps1`).
 
 Si la détection s'est trompée : relancer `setup.bat` et corriger le chemin sur la page *Bienvenue* — il n'y a
 jamais besoin d'ouvrir `config.json`. Pour forcer une nouvelle détection : supprimer `config.json` du dossier des réglages puis relancer.
@@ -118,7 +122,7 @@ Règles de sûreté, toutes appliquées par le code :
   désinstallation sont lues dans le registre utilisateur, que n'importe quel programme à vous pourrait altérer ;
 - tout binaire exécuté — installeur téléchargé **ou** désinstalleur lu dans le registre — doit porter une signature
   Authenticode valide émise pour l'éditeur nommé dans le catalogue (`Overwolf Ltd`/IL, `OP.GG`/KR,
-  `Swift Media Entertainment, Inc.`/US pour Blitz, `GAMERS NET, INC.`/US pour Mobalytics, `DPMLOL SAS`/FR pour DPM). Non signé ou éditeur
+  `Swift Media Entertainment, Inc.`/US pour Blitz, `GAMERS NET, INC.`/US pour Mobalytics, `DPMLOL SAS`/FR pour DPM), ou pour `Riot Games, Inc.`/US s'il s'agit de l'installeur de League of Legends. Non signé ou éditeur
   inattendu → refusé, avec un message renvoyant vers « Applications installées » de Windows ;
 - l'outil lui-même n'écrit jamais dans le registre Windows : il **lit** seulement les clés `Uninstall` ;
 - si l'installeur lance l'appli à la fin (Mobalytics), elle est refermée — elle démarrera avec le jeu.
@@ -355,12 +359,12 @@ poste, cochez « Démarrage manuel » (section Compatibilité Riot) dans `setup.
 
 - **Code ouvert.** Tout le code est en clair (PowerShell) dans `app\`, identique à ce dépôt ; `setup.bat` tient en une ligne.
 - **Rien ne sort de votre PC.** Ni compte, ni télémétrie, ni serveur. Internet ne sert qu'à télécharger une appli
-  compagnon que vous avez cochée, les fichiers texte du mode texte forcé (CDN officiel de Riot) et à vérifier les
+  compagnon que vous avez cochée, l'installeur officiel de League of Legends si vous le demandez, les fichiers texte du mode texte forcé (CDN officiel de Riot) et à vérifier les
   mises à jour sur GitHub (désactivable).
 - **Jamais administrateur.** Le registre Windows est lu, jamais écrit. L'outil n'écrit que ses réglages
   (`%LOCALAPPDATA%\hex-launcher\` ou `data\`), les raccourcis (Bureau, menu Démarrer) et, en mode texte forcé, deux
   fichiers texte du jeu.
-- **Rien sans votre clic.** Une appli compagnon n'est installée ou désinstallée qu'après *Appliquer*, et la liste des
+- **Rien sans votre clic.** League of Legends n'est installé que si vous cliquez sur son bouton. Une appli compagnon n'est installée ou désinstallée qu'après *Appliquer*, et la liste des
   actions est affichée avant.
 - **Le jeu n'est pas modifié**, sauf en mode texte forcé : la langue passe par l'API locale du Riot Client, comme son
   propre réglage.
@@ -374,7 +378,7 @@ poste, cochez « Démarrage manuel » (section Compatibilité Riot) dans `setup.
 |---|---|
 | `setup.bat` | **À double-cliquer** (ex-`install.bat`) : ouvre l'assistant de configuration (une fenêtre : détection, applis compagnon, raccourcis). Version installée : raccourci **Hex Launcher** du menu Démarrer |
 | `data/` | Version portable seulement : les réglages (`config.json`, journal, icônes composées), à côté de `setup.bat`. Version installée : `%LOCALAPPDATA%\hex-launcher\` |
-| `LISEZMOI.txt` | Démarrage rapide en trois lignes (FR/EN) |
+| `README.txt` | Démarrage rapide (11 langues) |
 | `app/` | Le moteur — rien à y modifier |
 | `app/setup.ps1` | L'assistant de configuration (fenêtre unique au thème LoL) |
 | `app/locales.json` | Catalogue des langues proposées à l'install (code Riot + libellé affiché) |
@@ -388,8 +392,9 @@ poste, cochez « Démarrage manuel » (section Compatibilité Riot) dans `setup.
 | `app/lib/update.lib.ps1` / `update-prompt.lib.ps1` / `update-install.lib.ps1` | Mises à jour : dernière release GitHub, fenêtre « Mise à jour disponible », téléchargement vérifié par SHA-256 puis installation |
 | `app/lib/companion-app.lib.ps1` | Fonctions partagées : catalogue, détection via le registre (lecture seule), commande de désinstallation, vérification de signature Authenticode |
 | `app/lib/icon.lib.ps1` / `icon-badge.lib.ps1` | Lecture/écriture des `.ico`, icône d'un binaire lue en mémoire, composition des pastilles compagnon et pays |
-| `app/lib/flag.lib.ps1` / `riot-install.lib.ps1` | Drapeaux dessinés en GDI+ (une seule définition pour les icônes et les pastilles pays) ; Riot Client et `LeagueClient.exe` lus dans `RiotClientInstalls.json` |
-| `app/lib/i18n.lib.ps1` / `app/i18n/` | Traductions de l'assistant et de la console : un dictionnaire `fr.json` / `en.json` / `ja.json` par langue, mêmes clés partout |
+| `app/lib/flag.lib.ps1` / `riot-install.lib.ps1` | Drapeaux dessinés en GDI+ (une seule définition pour les icônes et les pastilles pays) ; Riot Client et `LeagueClient.exe` lus dans les fichiers officiels de Riot |
+| `app/lib/riot-game-install.lib.ps1` | Installation de League of Legends : installeur officiel du serveur de votre pays, signature vérifiée avant exécution |
+| `app/lib/i18n.lib.ps1` / `app/i18n/` | Traductions de l'assistant et de la console : un dictionnaire par langue (`fr.json`, `en.json`, `ja.json`…), mêmes clés partout |
 | `app/lib/launch-config.lib.ps1` | Fonctions partagées : lecture/écriture de `config.json`, migration de l'ancien format à une seule appli |
 | `app/lib/splash.lib.ps1` | Splash animé partagé (lancement du jeu, installation des applis compagnon) |
 | `app/lib/forced-text.lib.ps1` / `riot-text-files.lib.ps1` / `riot-cdn.lib.ps1` | Texte forcé : pose et restauration des fichiers texte ; lecture de `Game.ok` et `Game.manifest` (lecture seule) et cache ; téléchargement par plages depuis le CDN Riot |

@@ -33,10 +33,13 @@ Describe 'Resolve-UiLanguage' {
         Resolve-UiLanguage '' 'fr-CA' | Should Be 'fr'
         Resolve-UiLanguage $null 'ja-JP' | Should Be 'ja'
         Resolve-UiLanguage $null 'en-GB' | Should Be 'en'
+        Resolve-UiLanguage $null 'es-MX' | Should Be 'es'
+        Resolve-UiLanguage $null 'pt-BR' | Should Be 'pt'
+        Resolve-UiLanguage $null 'ko-KR' | Should Be 'ko'
     }
 
     It 'replie sur l''anglais pour une culture non supportée, vide ou absente' {
-        Resolve-UiLanguage $null 'de-DE' | Should Be 'en'
+        Resolve-UiLanguage $null 'nl-NL' | Should Be 'en'
         Resolve-UiLanguage $null '' | Should Be 'en'
         Resolve-UiLanguage $null $null | Should Be 'en'
     }
@@ -58,8 +61,8 @@ Describe 'Resolve-UiLanguage' {
 Describe 'Get-UiLanguageItems' {
     It 'liste chaque langue supportée sous son nom natif, dans l''ordre du catalogue' {
         $items = @(Get-UiLanguageItems)
-        ($items | ForEach-Object { $_.Key }) -join ',' | Should Be 'fr,en,ja'
-        ($items | ForEach-Object { $_.Label }) -join ',' | Should Be 'Français,English,日本語'
+        ($items | ForEach-Object { $_.Key }) -join ',' | Should Be 'fr,en,ja,es,de,it,pt,pl,tr,ru,ko'
+        ($items | ForEach-Object { $_.Label }) -join ',' | Should Be 'Français,English,日本語,Español,Deutsch,Italiano,Português (Brasil),Polski,Türkçe,Русский,한국어'
     }
 }
 

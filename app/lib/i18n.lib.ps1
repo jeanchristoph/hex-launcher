@@ -18,10 +18,13 @@
     de la langue choisie dans la fenêtre.
 #>
 
-$SupportedUiLanguages = @('fr', 'en', 'ja')
+$SupportedUiLanguages = @('fr', 'en', 'ja', 'es', 'de', 'it', 'pt', 'pl', 'tr', 'ru', 'ko')
 $DefaultUiLanguage    = 'en'
 # Nom de chaque langue dans sa propre langue : un sélecteur reste lisible quelle que soit la langue active
-$UiLanguageLabels     = @{ fr = 'Français'; en = 'English'; ja = '日本語' }
+$UiLanguageLabels     = @{
+    fr = 'Français'; en = 'English'; ja = '日本語'; es = 'Español'; de = 'Deutsch'; it = 'Italiano'
+    pt = 'Português (Brasil)'; pl = 'Polski'; tr = 'Türkçe'; ru = 'Русский'; ko = '한국어'
+}
 
 $script:Translation = $null   # @{ Language ; Strings ; Fallback }
 
@@ -86,7 +89,7 @@ function Find-TranslationTemplate([string]$Key) {
     return $Key
 }
 
-# Valeur traduisible d'un catalogue JSON : chaîne nue rendue telle quelle ; objet { fr, en, ja } → langue active,
+# Valeur traduisible d'un catalogue JSON : chaîne nue rendue telle quelle ; objet { fr, en, ja… } → langue active,
 # sinon langue par défaut, sinon première valeur déclarée
 function Get-LocalizedValue($Value) {
     if ($null -eq $Value -or $Value -is [string]) { return $Value }

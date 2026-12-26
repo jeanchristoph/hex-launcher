@@ -5,7 +5,7 @@
     de setup.bat) puis, sur demande, publie la release GitHub avec les deux.
 
 .DESCRIPTION
-    L'archive contient exactement ce qu'un joueur doit télécharger : setup.bat, LISEZMOI.txt, LICENSE,
+    L'archive contient exactement ce qu'un joueur doit télécharger : setup.bat, README.txt, LICENSE,
     les README et le dossier app\ — sans config.json (propre à chaque machine), sans tests\, .forge\,
     .git*, tools\ ni dist\. La version est lue dans app\version.txt.
 
@@ -33,7 +33,8 @@ param(
     [string]$NotesFile = ''
 )
 
-$ReleaseRootFiles = @('setup.bat', 'LISEZMOI.txt', 'LICENSE', 'README.md', 'README.fr.md', 'README.ja.md')
+$ReleaseRootFiles = @('setup.bat', 'README.txt', 'LICENSE', 'README.md', 'README.fr.md', 'README.ja.md',
+                      'README.es.md', 'README.de.md', 'README.it.md', 'README.pt.md', 'README.pl.md', 'README.tr.md', 'README.ru.md', 'README.ko.md')
 # Garde-fou : ces données vivent hors de app\ depuis la 0.4.0, mais un poste de développement plus ancien peut encore
 # les y avoir — elles ne doivent jamais partir dans une release
 $ReleaseExcluded     = @('config.json', 'launch.log')

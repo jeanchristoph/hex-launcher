@@ -56,16 +56,34 @@ CloseApplications=no
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
+Name: "pt"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "pl"; MessagesFile: "compiler:Languages\Polish.isl"
+Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"
 
 [CustomMessages]
 fr.OpenSetup=Ouvrir l'assistant Hex Launcher
 en.OpenSetup=Open the Hex Launcher assistant
 ja.OpenSetup=Hex Launcher のアシスタントを開く
+es.OpenSetup=Abrir el asistente de Hex Launcher
+de.OpenSetup=Hex-Launcher-Assistenten öffnen
+it.OpenSetup=Apri l'assistente di Hex Launcher
+pt.OpenSetup=Abrir o assistente do Hex Launcher
+pl.OpenSetup=Otwórz asystenta Hex Launcher
+tr.OpenSetup=Hex Launcher yardımcısını aç
+ru.OpenSetup=Открыть помощник Hex Launcher
+ko.OpenSetup=Hex Launcher 도우미 열기
 
 [InstallDelete]
 ; Une mise à jour repart d'un app\ propre : un fichier retiré d'une version ne traîne pas dans la suivante.
 ; Sans risque : aucune donnée n'y est écrite à l'usage.
 Type: filesandordirs; Name: "{app}\app"
+; Remplacé par README.txt après la 0.4.3
+Type: files; Name: "{app}\LISEZMOI.txt"
 ; Jusqu'à 0.4.x, « Hex Launcher » était seul à la racine du menu Démarrer : il rejoint le dossier des raccourcis de jeu
 Type: files; Name: "{userprograms}\Hex Launcher.lnk"
 
